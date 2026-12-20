@@ -1,0 +1,83 @@
+name: Build ZDMenu APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Sistem paketleri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool gettext autopoint \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
+            cmake libffi-dev libssl-dev build-essential ccache
+
+      - name: Buildozer kurulumu
+        run: |
+          python -m pip install --upgrade pip
+          pip install buildozer "cython<3" virtualenv setuptools
+
+      - name: Android SDK hazırla (sabit build-tools)
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK/cmdline-tools
+          cd /tmp
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip
+          unzip -q cmdtools.zip
+          mv cmdline-tools $SDK/cmdline-tools/latest
+          yes | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK --licenses > /dev/null || true
+          $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK \
+            "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          mkdir -p $SDK/tools/bin
+          ln -sf $SDK/cmdline-tools/latest/bin/sdkmanager $SDK/tools/bin/sdkmanager
+
+      - name: Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer/android/platform/python-for-android
+            .buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
+
+      - name: APK derle
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+
+      - name: HATA ÖZETİ
+        if: failure()
+        run: |
+          echo "=== TRACEBACK ÇEVRESİ ==="
+          N=$(grep -n "Traceback" build.log | head -1 | cut -d: -f1)
+          if [ -n "$N" ]; then sed -n "$((N-15)),$((N+35))p" build.log; fi
+          echo "=== SON 40 SATIR (ENV hariç) ==="
+          grep -v "^# " build.log | tail -40
+
+      - name: Log yükle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+
+      - name: APK yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZDMenu-apk
+          path: bin/*.apk
