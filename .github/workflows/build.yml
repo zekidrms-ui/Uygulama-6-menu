@@ -13,8 +13,11 @@ jobs:
       - name: Kodu al
         uses: actions/checkout@v4
 
-      - name: ZDapp.py dosyasını main.py yap
-        run: cp ZDapp.py main.py
+      - name: main.py hazırla
+        run: |
+          if [ -f ZDapp.py ]; then cp ZDapp.py main.py; fi
+          test -f main.py || { echo "main.py bulunamadı"; exit 1; }
+          grep -q "SOURCES\['zdtodo.py'\]" main.py || { echo "main.py eski sürüm: yeni ZDapp.py dosyasını yükleyin"; exit 1; }
 
       - name: Python kur
         uses: actions/setup-python@v5
