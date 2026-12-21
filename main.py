@@ -1268,10 +1268,6 @@ class MainScreen(BoxLayout):
         with self.canvas.before:
             Color(*Tema.BG)
             Rectangle(pos=self.pos, size=self.size)
-        self.header.canvas.before.clear()
-        with self.header.canvas.before:
-            Color(*Tema.HEADER_BG)
-            Rectangle(pos=self.header.pos, size=self.header.size)
 
     def _update_control_bg(self, instance, value):
         instance.canvas.before.clear()
