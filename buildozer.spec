@@ -24,8 +24,8 @@ icon.filename = %(source.dir)s/icon.png
 presplash.filename = %(source.dir)s/icon.png
 android.presplash_color = #FFFFFF
 
-# Android izinleri (dosya erişimi + Zeki Kalem "Her yerde" modu)
-android.permissions = SYSTEM_ALERT_WINDOW,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,MANAGE_EXTERNAL_STORAGE,FOREGROUND_SERVICE,FOREGROUND_SERVICE_MEDIA_PROJECTION
+# Android izinleri (internet + dosya erişimi)
+android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,MANAGE_EXTERNAL_STORAGE
 
 android.api = 33
 android.minapi = 21
@@ -35,8 +35,8 @@ android.accept_sdk_license = True
 
 # Ekran görüntüsünde alttaki uygulamayı da yakalamak için (MediaProjection):
 # Java kaynakları + manifeste servisi ekleyen p4a kancası
-android.add_src = javasrc
-p4a.hook = p4a_hook.py
+# android.add_src = javasrc
+# p4a.hook = p4a_hook.py
 android.allow_backup = True
 
 # python-for-android'in kararlı sürümü (yeni Python 3.14 ile Kivy derlenmiyor)
