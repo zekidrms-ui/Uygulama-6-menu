@@ -13092,6 +13092,16 @@ class Overlay:
         c = J("android.graphics.Canvas")(bmp)
         p = self.Paint()
         p.setAntiAlias(True)
+        # yeni Zeki Kalem barıyla aynı simgeler
+        yeni = {"hand": "➤", "pen": "✏️", "eraser": "🧽", "shape": "⬛",
+                "undo": "↶", "trash": "🗑️", "camera": "💾", "gear": "⚙️",
+                "close": "✖", "minus": "▴", "plus": "✏️"}.get(name)
+        if yeni:
+            p.setARGB(*argb4(*col))
+            p.setTextSize(float(px * 0.78))
+            p.setTextAlign(J("android.graphics.Paint$Align").CENTER)
+            y = px / 2.0 - (p.ascent() + p.descent()) / 2.0
+            c.drawText(yeni, float(px / 2.0), float(y), p)
         p.setStyle(self.Style.STROKE)
         p.setStrokeWidth(float(px * 0.085))
         p.setStrokeCap(self.Cap.ROUND)
@@ -13102,7 +13112,7 @@ class Overlay:
         def X(v):
             return float(off + v * s)
 
-        for kind, d in ICONS[name]:
+        for kind, d in ([] if yeni else ICONS[name]):
             if kind == "O":
                 ex, ey, ew, eh = d
                 c.drawOval(X(ex), X(ey), X(ex + ew), X(ey + eh), p)
@@ -13130,7 +13140,7 @@ class Overlay:
         if fg is None:
             fg = (0.10, 0.35, 0.85) if on else (0.22, 0.24, 0.30)
         if bg is None:
-            bg = ON_I if on else LIGHT_I
+            bg = ON_I if on else WHITE_I
         self._bg(v, bg, BLUE_I if on else EDGE_I, 8, 1)
         v.setImageBitmap(self._icon_bmp(name, fg, dot))
 
@@ -13344,7 +13354,7 @@ class Overlay:
         root.setOrientation(1)
         p = self.sd(5)
         root.setPadding(p, p, p, p)
-        self._bg(root, WHITE_I, ORANGE_I, 12, 2)
+        self._bg(root, WHITE_I, argb(0.91, 0.46, 0.11), 12, 2)
 
         head = J("android.widget.LinearLayout")(A)
         head.setOrientation(0)
@@ -13354,8 +13364,8 @@ class Overlay:
         title.setTextSize(float(11 * self.f))
         try:
             title.setText(J("android.text.Html").fromHtml(
-                "<b><font color='#2e7d32'>zeki</font></b> "
-                "<i><b><font color='#c0392b'>Kalem</font></b></i>"))
+                "<b><font color='#2b303b'>zeki</font></b> "
+                "<b><font color='#2b303b'>Kalem</font></b>"))
         except Exception:
             settext(title, "zeki Kalem")
         title.setOnTouchListener(self._touch(self._title_touch))
